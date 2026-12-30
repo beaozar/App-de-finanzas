@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Finanzas con Milo y Dorito</title>
+<meta name="claude:search" content="App personal de finanzas en español para anotar ingresos y gastos, llevar cuentas y tarjetas de crédito, ver cuánto se debe y cuánto queda después de los próximos pagos. Incluye pagos fijos, presupuestos por categoría y metas de ahorro. Es rosada, con dos gatitos ilustrados: Milo y Dorito. También: control de gastos, presupuesto, money tracker, expense tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#ffe4ea;--card:#fffafb;--ink:#33232a;--mut:#7a6069;--pk:#ff9db6;--pk2:#ffd3dd;--pk3:#ffedf1;--btn:#d6336a;--line:#f6dbe2;--gr:#1b7a4f;--grb:#dcf3e5;--yl:#fff0cf;--lv:#ebe4ff;--red:#c42349}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.45 Figtree,"Avenir Next",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font-size:19px;font-weight:700;line-height:1.2}h3{font-size:16px;font-weight:600;line-height:1.25}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}.sm{font-size:14px}.in{color:var(--gr)}.out{color:var(--red)}
+.btn{min-height:46px;padding:0 20px;border-radius:23px;background:var(--btn);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.w{background:#fff;color:var(--btn)}.btn.s{background:var(--pk2);color:#8f1741}.btn.mini{min-height:44px;padding:0 16px;font-size:15px}
+.link{color:var(--btn);font-weight:600;min-height:44px;padding:0 4px;font-size:15px}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.sec{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.grow{flex:1}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.bar{height:9px;border-radius:9px;background:#fbdfe6;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--btn)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--pk3);font-weight:600;font-size:15px;color:#6d4b57}.chip[aria-pressed=true]{background:var(--btn);color:#fff}
+.ear{flex:none;width:46px;height:46px;position:relative;display:grid;place-items:center;color:var(--ink)}.ear>svg.e{position:absolute;inset:0;width:100%;height:100%}.ear>svg.i{position:relative;width:23px;height:23px;top:3px}.ear>svg.c{position:relative;width:35px;top:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:640px;margin:0 auto;min-height:100%;padding:14px 16px 128px}
+.top{display:flex;align-items:center;gap:4px;min-height:48px}.top b{flex:1;font-size:17px;font-weight:800;display:flex;gap:8px;align-items:center}.top b svg{width:22px;color:var(--btn)}
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}.ib svg{width:24px}
+.note{background:var(--yl);border-radius:16px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;margin:8px 0}.note span{flex:1}
+</style>
+<div id="app">
+ <header class="top"><b id="brand"></b><button class="ib" id="eye" aria-label="Ocultar valores"></button><button class="ib" id="gear" aria-label="Ajustes"></button></header>
+ <div id="note" class="note" hidden></div>
+<style>
+.hello{display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:1;padding:0 4px;margin-bottom:-13px}
+.hello h1{font-size:clamp(29px,8.4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}.hello div{padding-bottom:36px;flex:1}
+.duo{flex:none;display:flex;align-items:flex-end}.duo svg{display:block}.duo button:first-child svg{width:clamp(124px,37vw,172px)}.duo button:last-child{margin-left:-14px}.duo button:last-child svg{width:clamp(72px,21.500vw,100px)}
+.eye{animation:bl 5.500s infinite;transform-box:fill-box;transform-origin:center}.duo button:last-child .eye{animation-delay:1.700s}@keyframes bl{0%,95%,100%{transform:scaleY(1)}97.500%{transform:scaleY(.08)}}
+.hero{background:var(--pk);border-radius:28px;padding:24px 20px 20px}
+.hero .big{font-size:clamp(36px,11vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px;border-top:1.500px solid #ffffff80;padding-top:12px}.two b{display:block;font-size:20px}.hero .btn{flex:1}
+.quick{background:var(--card);border-radius:24px;padding:14px;margin-top:12px}.quick label{font-weight:700;display:block;margin:0 4px 8px}
+.quick form,.srch{display:flex;gap:8px}.quick input,.srch input{flex:1;height:50px;border-radius:25px;border:1.500px solid var(--line);background:#fff;padding:0 18px;font-size:16px}
+.quick form button{width:50px;height:50px;border-radius:50%;background:var(--btn);color:#fff;flex:none;display:grid;place-items:center}.quick form button svg{width:24px}
+#qprev{margin:10px 4px 0}
+.item{padding:12px 14px;border-radius:20px;background:var(--card);margin-bottom:8px}.item.y{background:var(--yl)}.item.l{background:var(--lv)}.item.r{background:#ffd6dc}
+.step{width:100%;height:92px;display:block;margin:10px 0 2px;overflow:visible}
+.after .big{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.lines{border-top:1.500px solid var(--line);margin-top:12px;padding-top:6px}.lines div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}
+.tip{display:flex;gap:12px;align-items:flex-end;background:var(--pk2);border-radius:24px;padding:16px 16px 0;margin-top:20px;width:100%;text-align:left}.tip svg{width:104px;flex:none;display:block}.tip p{flex:1;padding-bottom:16px}.tip b{display:block}
+.start li{margin-bottom:8px;list-style:none}.start{padding:0;margin:10px 0 0}
+.empty{text-align:center;padding:26px 12px}.empty svg{width:210px;max-width:70%;display:block;margin:0 auto 12px}.empty p{max-width:34ch;margin:4px auto 16px}
+</style>
+ <main>
+  <section id="s-inicio"><div id="hi"></div>
+   <div class="quick" id="quick" hidden><label for="qtext">Escríbelo como lo dirías</label><form id="qform"><input id="qtext" autocomplete="off" placeholder="almuerzo 25.000" enterkeyhint="done"><button aria-label="Guardar"></button></form><p id="qprev" class="sm mut"></p></div>
+   <div id="home"></div></section>
+<style>
+.pt{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;padding:8px 4px 14px}
+.mon{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:24px;padding:3px}.mon b{font-size:17px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.tri div{background:var(--card);border-radius:18px;padding:12px 10px}.tri b{display:block;font-size:clamp(14px,4.200vw,18px)}
+.srch{margin-bottom:10px}
+.day{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600;padding:14px 6px 6px}
+</style>
+  <section id="s-movs" hidden><h1 class="pt">Movimientos</h1><div id="mtop"></div><div class="srch"><input id="msearch" type="search" placeholder="Buscar" aria-label="Buscar movimientos"></div><div id="mlist"></div></section>
+<style>
+.plast{border-radius:24px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}.plast .face{position:absolute;right:14px;top:14px;width:62px}
+.plast .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.2}.plast .bar{background:#ffffff90;margin:12px 0 6px}.plast .bar i{background:var(--ink)}.plast .acts{display:flex;gap:8px;margin-top:14px}
+.plast h3{padding-right:74px}.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+</style>
+  <section id="s-cuentas" hidden><h1 class="pt">Cuentas y deudas</h1><div id="cuentas"></div></section>
+<style>
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:24px;padding:3px}.seg button{min-height:44px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.1;padding:0 4px}.seg [aria-pressed=true]{background:var(--btn);color:#fff}
+.cols{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:14px}.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:8px}.cols i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:#ffb3c6;min-height:4px}.cols [aria-pressed=true] i{background:var(--btn)}.cols span{height:22px;font-size:13px;color:var(--mut);white-space:nowrap;padding-top:3px}
+.catrow{padding:9px 0}.catrow .bar{margin-top:6px}
+</style>
+  <section id="s-progreso" hidden><h1 class="pt">Tu progreso</h1><div id="prog"></div></section>
+ </main>
+</div>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;z-index:5;padding:8px 8px max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;box-shadow:0 -6px 24px #d6336a1f}
+nav button{flex:1;max-width:120px;min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);border-radius:18px}nav svg{width:25px}nav [aria-current]{color:var(--btn)}
+nav #plus{flex:none;width:76px;margin-top:-30px;color:#fff;position:relative}nav #plus svg{width:74px;display:block}
+@media(min-width:1000px){#app{max-width:1080px;padding-left:132px;padding-bottom:48px}nav{top:0;right:auto;width:104px;border-radius:0 28px 28px 0;flex-direction:column;gap:10px}nav button{flex:none;min-height:66px}nav #plus{margin:0;order:-1;align-self:center}
+#home,.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}.duo button:first-child svg{width:172px}}
+</style>
+<nav id="nav" aria-label="Secciones"></nav>
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92%;margin:auto auto 0;border-radius:30px 30px 0 0;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#33232a80}
+@media(min-width:700px){dialog{margin:auto;border-radius:30px}}
+.sh{position:sticky;top:0;background:var(--card);display:flex;align-items:center;padding:12px 10px 8px 20px;z-index:2}.sh h2{flex:1;font-size:21px}
+#sform{padding:4px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px}
+.f>label,.f>.lb{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.f small{display:block;color:var(--mut);font-size:14px;margin-top:5px}
+.f input:not([type=checkbox]),.f select{width:100%;height:50px;border:1.500px solid var(--line);border-radius:16px;background:#fff;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.amt input.money{height:70px!important;font-size:38px!important;font-weight:800;text-align:center;letter-spacing:-.02em;background:var(--pk3)!important;border-color:transparent!important}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.cats button{display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:500;padding:7px 1px;border-radius:16px;line-height:1.15;align-content:start}.cats [aria-pressed=true]{background:var(--pk2);font-weight:700}
+.err{color:var(--red);font-weight:600}.acts2{display:flex;gap:10px}.acts2 .btn{flex:1}
+.sw{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1.500px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--btn)}
+#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:26px;padding:4px 8px 4px 18px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:52px}#toast button{color:#ffc3d1;font-weight:700;min-height:44px;padding:0 10px}
+</style>
+<dialog id="sheet" aria-labelledby="stitle"><div class="sh"><h2 id="stitle"></h2><button class="ib" id="sclose" aria-label="Cerrar"></button></div><form id="sform" novalidate autocomplete="off"></form></dialog>
+<div id="toast" role="status" hidden></div>
