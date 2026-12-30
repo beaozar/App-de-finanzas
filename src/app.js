@@ -82,7 +82,7 @@ function pinta(){const h=ui.tab==='inicio',load=mode==='load'&&!demo;
  $('quick').hidden=!h||load||!G.accs.length;
  if(h)pintaInicio(load);if(ui.tab==='movs')pintaMovs();if(ui.tab==='cuentas')pintaCuentas();if(ui.tab==='progreso')pintaProg()}
 const tema=c=>{const r=document.documentElement;if(c==='azul')r.dataset.color='azul';else delete r.dataset.color;LS.set('color',c||'rosa')};
-const paint=()=>{calc();if(!gate&&(demo||mode==='db'||mode==='mem'))tema(G.cfg.color);pinta();qprev()};
+const paint=()=>{setTimeout(usaAtajo,0);calc();if(!gate&&(demo||mode==='db'||mode==='mem'))tema(G.cfg.color);pinta();qprev()};
 
 function pintaInicio(load){const d=new Date(),hr=d.getHours(),nm=yo&&!demo?yo.name:'',sal=hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches';
  const hola=`<div class="hello"><div><h1>${nm?'Hola,<br>'+esc(nm):'Hola'}</h1><p class="mut" style="margin-top:6px">${DIA[d.getDay()].replace(/^./,c=>c.toUpperCase())} ${d.getDate()} de ${MES[d.getMonth()]}</p></div><div class="duo" style="padding:0;flex:none"><button data-miau="milo" aria-label="Saludar a Milo">${cat('milo','sit')}</button><button data-miau="dorito" aria-label="Saludar a Dorito">${cat('dorito','sit')}</button></div></div>`;
@@ -249,7 +249,13 @@ $('msearch').addEventListener('input',listaMovs);
 document.addEventListener('change',e=>{if(e.target.id==='hd'&&e.target.value){ui.hd=e.target.value;pinta()}});
 async function csv(){const q=s=>'"'+String(s??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"',T={g:'Gasto',i:'Ingreso',m:'Pago o traslado'};const out='\ufeff'+['Fecha;Tipo;Valor;Categoría;Cuenta;Destino;Cuotas;Nota',...G.movs.map(m=>[m.d,T[m.t],m.a,q(m.cat?cinfo(m.cat)[0]:''),q(aname(m.acc)),q(m.to?aname(m.to):''),m.q,q(m.n)].join(';'))].join('\r\n');
  try{const d=window.claude&&await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:'movimientos-'+today()+'.csv',data:out})}catch(e){try{await navigator.clipboard.writeText(out);cerrar();toast('No pude descargar el archivo, así que copié tus movimientos. Pégalos en Excel.')}catch{cerrar();toast('No pude descargar tus movimientos aquí.')}}}
+// Atajos del widget: #gasto, #ingreso, #gasto-comida... Abren el formulario apenas haya sesión
+let atajo=null;
+function leeAtajo(){const m=/^#(gasto|ingreso)(?:-([a-z]+))?$/.exec(location.hash);if(!m)return;const t=m[1]==='gasto'?'g':'i',set=t==='g'?GC:ICAT;atajo={t,cat:set[m[2]]?m[2]:null};try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+function usaAtajo(){if(!atajo||gate||demo||!(mode==='db'||mode==='mem'))return;const x=atajo;atajo=null;if($('sheet').open)cerrar();nuevo(x.t,x.cat?{cat:x.cat}:{})}
+addEventListener('hashchange',()=>{leeAtajo();if(!atajo)return;if(gate&&gate.v==='launch')sigue1();else usaAtajo()});
 function start(d){tema(LS.get('color'));let pid=null;if(d&&d.ui){ui={...ui,...d.ui};pid=d.yo;$('qtext').value=ui.q||'';if(pid||d.demo||d.dentro)gate=null}if(d&&d.demo){demo=true;S=ejemplo()}
+ leeAtajo();if(atajo&&gate)gate={v:'espera'};
  verGate();paint();ro.observe($('app'));if(ui.sheet&&!gate){pintaHoja();$('sheet').showModal()}connect(pid)}
 let dia=today(),fuera=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){fuera=Date.now();return}if(yo&&!demo&&fuera&&Date.now()-fuera>3e5)salir();if(dia!==today()){dia=today();ui.mes=dia.slice(0,7);paint()}});
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({ui,demo,yo:yo&&yo.id,dentro:!gate}));if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
