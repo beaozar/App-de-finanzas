@@ -10,19 +10,43 @@ const cuando=s=>{const n=diff(today(),s);return n===0?'hoy':n===1?'mañana':n===
 const fmt=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('es-CO').replace(/,/g,'.');
 
 /* ---------- cálculos: funciones puras ---------- */
-// mov: {id,t:'g'|'i'|'m',a,d,acc,to,cat,n,q,u}   cuenta: {id,kind:'cash'|'card'|'debt',open,openPay,since,cut,pay,limit}
+// mov: {id,t:'g'|'i'|'m',a,d,acc,to,cat,n,q,u}   cuenta: {id,kind:'cash'|'card'|'debt',open,openPay,since,cut,pay,limit,rate,rt,freq,pay2}
 const isDebt=a=>a&&a.kind!=='cash';
-function saldo(acc,movs){let s=0;for(const m of movs){if(m.acc===acc.id)s+=m.t==='i'?m.a:-m.a;if(m.t==='m'&&m.to===acc.id)s+=m.a}return isDebt(acc)?acc.open-s:acc.open+s}
-function corte(c,d){const x=D(d);let r=atDay(x.getFullYear(),x.getMonth(),c.cut);return r<d?atDay(x.getFullYear(),x.getMonth()+1,c.cut):r}
-function pagoTras(c,d,incl){const x=D(d);let r=atDay(x.getFullYear(),x.getMonth(),c.pay);return r<d||(r===d&&!incl)?atDay(x.getFullYear(),x.getMonth()+1,c.pay):r}
 const masMes=(d,k,day)=>{const x=D(d);return atDay(x.getFullYear(),x.getMonth()+k,day)};
-// Lo facturado por fecha de pago, menos lo abonado (se descuenta de lo más viejo a lo más nuevo)
-function cuotas(c,movs){if(!c.pay)return[];const by={};const add=(p,a)=>by[p]=(by[p]||0)+a;let paid=0;
- if(c.open>0){const m=c.openPay>0?Math.min(c.openPay,c.open):c.open;const p0=pagoTras(c,c.since,true);let r=c.open;for(let k=0;r>0&&k<360;k++){const a=Math.min(m,r);add(masMes(p0,k,c.pay),a);r-=a}}else paid-=c.open;
- for(const m of movs){
-  if(m.t==='m'&&m.to===c.id||m.t==='i'&&m.acc===c.id)paid+=m.a;
-  else if(m.acc===c.id){const n=m.q>1?m.q:1,b=Math.floor(m.a/n),k0=c.cut?corte(c,m.d):m.d;for(let k=0;k<n;k++)add(pagoTras(c,c.cut?masMes(k0,k,c.cut):masMes(k0,k,D(k0).getDate())),k===n-1?m.a-b*(n-1):b)}}
- return Object.keys(by).sort().map(p=>{const u=Math.min(paid,by[p]);paid-=u;return{p,a:by[p]-u}}).filter(x=>x.a>0)}
+function corte(c,d){const x=D(d);const r=atDay(x.getFullYear(),x.getMonth(),c.cut);return r<d?masMes(d.slice(0,8)+'01',1,c.cut):r}
+// Siguiente fecha de pago. Una deuda quincenal tiene dos días de pago (pay y pay2)
+const quin=c=>c.freq==='quin'&&c.pay2>0;
+function pagoTras(c,d,incl){const x=D(d),r=[];for(const k of[0,1])for(const day of quin(c)?[c.pay,c.pay2]:[c.pay])r.push(atDay(x.getFullYear(),x.getMonth()+k,day));return r.sort().find(p=>p>d||(incl&&p===d))}
+// Tasa por periodo de pago. rt: 'ea' efectiva anual, 'mv' mensual
+function tasa(c){const r=(c.rate||0)/100;if(!(r>0))return 0;const m=c.rt==='mv'?r:Math.pow(1+r,1/12)-1;return quin(c)?Math.pow(1+m,.5)-1:m}
+// Recorre los cortes en orden: cobra cada cuota con su interés y descuenta los abonos de lo más viejo a lo más nuevo.
+// Compras a 1 cuota no pagan interés, salvo que se atrasen. La cuota de la deuda inicial (openPay) ya incluye el interés.
+function simula(c,movs){const t=today(),i=tasa(c);let sum=c.open;const mine=[];
+ for(const m of movs){if(m.t==='m'&&m.to===c.id||m.t==='i'&&m.acc===c.id){sum-=m.a;mine.push([m.d,-m.a])}else if(m.acc===c.id){sum+=m.a;mine.push([m.d,m.a,m.q>1?m.q:1])}}
+ if(!c.pay)return{saldo:sum,bills:[]};
+ mine.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const start=mine.length&&mine[0][0]<c.since?mine[0][0]:c.since,p0=pagoTras(c,c.since,true);
+ const lots=[],bills=[];let cr=c.open<0?-c.open:0,op=Math.max(0,c.open),x=0,ints=0;const fijo=c.openPay>0&&c.openPay<c.open;
+ const abona=a=>{for(const b of bills){const u=Math.min(a,b.a);b.a-=u;a-=u}cr+=a};
+ let C=c.cut?masMes(corte(c,start),-1,c.cut):pagoTras(c,start,true);
+ for(let k=0;k<900;k++){const p=c.cut?pagoTras(c,C):C,pre=C<=c.since;
+  while(x<mine.length&&mine[x][0]<=C){const m=mine[x++];if(m[1]<0)abona(-m[1]);else lots.push({r:m[1],n:m[2],per:Math.floor(m[1]/m[2]),left:m[2]})}
+  let cap=0,int=0,libre=cr;const base=r=>{const n=Math.max(0,r-libre);libre=Math.max(0,libre-r);return n};
+  if(!pre&&i&&C<=t)for(const b of bills)if(b.p<C)int+=b.a*i;
+  if(op>0&&p>=p0){if(!fijo){cap+=op;op=0}else{const n=pre?0:Math.round(base(op)*i),q=op+n<=c.openPay?op:Math.max(0,c.openPay-n);cap+=q;int+=n;op-=q}}
+  for(const l of lots){if(!l.left)continue;if(l.n>1&&!pre)int+=base(l.r)*i;const q=l.left===1?l.r:l.per;cap+=q;l.r-=q;l.left--}
+  int=Math.round(int);if(C<=t)ints+=int;const a=cap+int,u=Math.min(cr,a);cr-=u;if(a>0)bills.push({p,a:a-u,int});
+  if(C>t&&x>=mine.length&&op<=0&&lots.every(l=>!l.left))break;
+  C=c.cut?masMes(C,1,c.cut):pagoTras(c,C)}
+ const by={};for(const b of bills)if(b.a>0){const o=by[b.p]=by[b.p]||{p:b.p,a:0,int:0};o.a+=b.a;o.int+=Math.min(b.int,b.a)}
+ return{saldo:sum+ints,bills:Object.keys(by).sort().map(k=>by[k])}}
+const cuotas=(c,movs)=>simula(c,movs).bills;
+function saldo(acc,movs){if(isDebt(acc))return simula(acc,movs).saldo;let s=acc.open;for(const m of movs){if(m.acc===acc.id)s+=m.t==='i'?m.a:-m.a;if(m.t==='m'&&m.to===acc.id)s+=m.a}return s}
+// Deuda inicial necesaria para que el saldo de hoy sea el que escribió la persona
+function ajusta(c,movs,now){let o=now;for(let k=0;k<30;k++){const e=now-saldo({...c,open:o},movs);if(!e)break;o+=e}return o}
+// Compra a cuotas: primera cuota (la más alta) e interés total
+const estima=(a,n,i)=>n>1&&i?{una:Math.round(a/n+a*i),ult:Math.round(a/n*(1+i)),int:Math.round(a*i*(n+1)/2)}:{una:Math.round(a/n),ult:Math.round(a/n),int:0};
+// En cuántos pagos termina una deuda con cuota fija. 0: nunca
+function plazo(a,m,i){let n=0,int=0;while(a>0&&n<600){const x=a*i;if(m<=x)return{n:0,x:Math.round(x)};int+=x;a=a+x-m;n++}return{n,int:Math.round(int)}}
 function sig(f,d){const x=D(d),y=x.getFullYear(),m=x.getMonth();
  if(f.freq==='sem')return addD(d,7);if(f.freq==='anio')return atDay(y+1,m,f.day);
  if(f.freq==='quin'){const a=(Math.min(f.day,30)-1)%15+1;return x.getDate()<=a?atDay(y,m,a+15):atDay(y,m+1,a)}
@@ -32,7 +56,7 @@ function veces(f,until){const r=[];let d=f.next;for(let i=0;d<=until&&i<400;i++)
 function proyeccion(accs,fixes,movs,until,conIng){const t=today(),ev=[],virt=[],by=Object.fromEntries(accs.map(a=>[a.id,a]));
  for(const f of fixes)for(const d of veces(f,until)){const card=isDebt(by[f.acc]);if(card&&f.t==='g')virt.push({t:'g',a:f.a,d:d<t?t:d,acc:f.acc,q:1});
   if(f.t==='i'&&!conIng)continue;ev.push({k:'fix',id:f.id,name:f.name,cat:f.cat,t:f.t,d,a:f.a,x:f.t==='i'?f.a:card?0:-f.a,en:card?by[f.acc].name:''})}
- for(const c of accs)if(isDebt(c))for(const q of cuotas(c,movs.concat(virt)))if(q.p<=until)ev.push({k:'due',id:c.id,name:c.name,t:'p',d:q.p,a:q.a,x:-q.a});
+ for(const c of accs)if(isDebt(c))for(const q of cuotas(c,movs.concat(virt)))if(q.p<=until)ev.push({k:'due',id:c.id,name:c.name,t:'p',d:q.p,a:q.a,x:-q.a,int:q.int});
  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.x-a.x);
  const disp=accs.filter(a=>!isDebt(a)).reduce((s,a)=>s+saldo(a,movs),0);let s=disp,min=disp,minD=t;const pts=[[t,disp]];
  for(const e of ev){s+=e.x;const d=e.d<t?t:e.d;if(e.x){pts.push([d,s])}if(s<min){min=s;minD=d}}

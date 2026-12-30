@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Finanzas con Milo y Dorito</title>
-<meta name="claude:search" content="App personal de finanzas en español para anotar ingresos y gastos, llevar cuentas y tarjetas de crédito, ver cuánto se debe y cuánto queda después de los próximos pagos. Incluye pagos fijos, presupuestos por categoría y metas de ahorro. Es rosada, con dos gatitos ilustrados: Milo y Dorito. También: control de gastos, presupuesto, money tracker, expense tracker.">
+<meta name="claude:search" content="App personal de finanzas en español para anotar ingresos y gastos, llevar cuentas y tarjetas de crédito, ver cuánto se debe y cuánto queda después de los próximos pagos. Incluye pagos fijos, presupuestos por categoría y metas de ahorro. Cada persona entra con su usuario y una clave de 4 números. Se ve rosada o azul, tiene maulliditos y dos gatitos ilustrados: Milo y Dorito. También: control de gastos, presupuesto, money tracker, expense tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#ffe4ea;--card:#fffafb;--ink:#33232a;--mut:#7a6069;--pk:#ff9db6;--pk2:#ffd3dd;--pk3:#ffedf1;--btn:#d6336a;--line:#f6dbe2;--gr:#1b7a4f;--grb:#dcf3e5;--yl:#fff0cf;--lv:#ebe4ff;--red:#c42349}
+:root{--bg:#ffe4ea;--card:#fffafb;--ink:#33232a;--mut:#7a6069;--pk:#ff9db6;--pk2:#ffd3dd;--pk3:#ffedf1;--btn:#d6336a;--btn2:#8f1741;--chip:#6d4b57;--line:#f6dbe2;--track:#fbdfe6;--col:#ffb3c6;--fill:#ff86a5;--sh:#d6336a33;--gr:#1b7a4f;--yl:#fff0cf;--lv:#ebe4ff;--red:#c42349}
+:root[data-color=azul]{--bg:#deedfd;--card:#fafdff;--ink:#1f2b3d;--mut:#55687f;--pk:#92c5fb;--pk2:#cbe2fb;--pk3:#e9f3fe;--btn:#1f63c4;--btn2:#134487;--chip:#435a75;--line:#d2e3f5;--track:#d8e8f8;--col:#a9cff7;--fill:#6fb0f3;--sh:#1f63c433}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.45 Figtree,"Avenir Next",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -16,15 +17,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 :focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.mut{color:var(--mut)}.sm{font-size:14px}.in{color:var(--gr)}.out{color:var(--red)}
 .btn{min-height:46px;padding:0 20px;border-radius:23px;background:var(--btn);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.w{background:#fff;color:var(--btn)}.btn.s{background:var(--pk2);color:#8f1741}.btn.mini{min-height:44px;padding:0 16px;font-size:15px}
+.btn.w{background:#fff;color:var(--btn)}.btn.s{background:var(--pk2);color:var(--btn2)}.btn.mini{min-height:44px;padding:0 16px;font-size:15px}
 .link{color:var(--btn);font-weight:600;min-height:44px;padding:0 4px;font-size:15px}
 .card{background:var(--card);border-radius:24px;padding:18px}
 .sec{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:14px}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.grow{flex:1}
 .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.bar{height:9px;border-radius:9px;background:#fbdfe6;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--btn)}
+.bar{height:9px;border-radius:9px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--btn)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--pk3);font-weight:600;font-size:15px;color:#6d4b57}.chip[aria-pressed=true]{background:var(--btn);color:#fff}
+.chip{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--pk3);font-weight:600;font-size:15px;color:var(--chip)}.chip[aria-pressed=true]{background:var(--btn);color:#fff}
 .ear{flex:none;width:46px;height:46px;position:relative;display:grid;place-items:center;color:var(--ink)}.ear>svg.e{position:absolute;inset:0;width:100%;height:100%}.ear>svg.i{position:relative;width:23px;height:23px;top:3px}.ear>svg.c{position:relative;width:35px;top:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -32,13 +33,25 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 </head>
 <body>
 <style>
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:20px 16px;text-align:center}
+#gate .in{width:100%;max-width:360px;display:grid;justify-items:center;gap:14px;color:var(--ink)}#gate h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.icono{width:148px;height:148px;border-radius:38px;background:var(--btn);color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px var(--sh)}.icono svg{width:92px;animation:late 2.4s ease-in-out infinite}@keyframes late{50%{transform:scale(1.09)}}
+.icono.va{animation:salta .6s ease-in both}@keyframes salta{30%{transform:scale(.88) rotate(-6deg)}100%{transform:scale(1.25);opacity:0}}
+.asoma{display:flex;justify-content:center;align-items:flex-end;gap:10px}.asoma svg:first-child{width:112px}.asoma svg:last-child{width:84px}
+.quien{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%}.quien button{background:var(--card);border-radius:24px;padding:16px 8px;font-weight:700;font-size:17px;display:grid;justify-items:center;gap:8px}.quien svg{width:78px}.quien .mas svg{width:44px;height:67px;color:var(--btn)}
+.dots{display:flex;gap:16px;height:26px;align-items:center}.dots i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--btn)}.dots i.on{background:var(--btn)}.dots.mal{animation:mal .4s}@keyframes mal{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}.pad button{width:76px;height:68px;border-radius:26px;background:var(--card);font-size:27px;font-weight:700}.pad button:active{background:var(--pk2)}.pad .x{background:none;font-size:15px;font-weight:600}
+#gate .f{width:100%;text-align:left}#gate .seg{width:100%}#gate .msg{min-height:24px}
+</style>
+<div id="gate" role="main"></div>
+<style>
 #app{max-width:640px;margin:0 auto;min-height:100%;padding:14px 16px 128px}
 .top{display:flex;align-items:center;gap:4px;min-height:48px}.top b{flex:1;font-size:17px;font-weight:800;display:flex;gap:8px;align-items:center}.top b svg{width:22px;color:var(--btn)}
 .ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}.ib svg{width:24px}
 .note{background:var(--yl);border-radius:16px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;margin:8px 0}.note span{flex:1}
 </style>
 <div id="app">
- <header class="top"><b id="brand"></b><button class="ib" id="eye" aria-label="Ocultar valores"></button><button class="ib" id="gear" aria-label="Ajustes"></button></header>
+ <header class="top"><b id="brand"></b><button class="ib" id="eye" aria-label="Ocultar valores"></button><button class="ib" id="gear" aria-label="Ajustes"></button><button class="ib" id="salir" aria-label="Salir de mi usuario"></button></header>
  <div id="note" class="note" hidden></div>
 <style>
 .hello{display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:1;padding:0 4px;margin-bottom:-13px}
@@ -80,14 +93,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
   <section id="s-cuentas" hidden><h1 class="pt">Cuentas y deudas</h1><div id="cuentas"></div></section>
 <style>
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:24px;padding:3px}.seg button{min-height:44px;border-radius:22px;font-weight:600;font-size:15px;line-height:1.1;padding:0 4px}.seg [aria-pressed=true]{background:var(--btn);color:#fff}
-.cols{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:14px}.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:8px}.cols i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:#ffb3c6;min-height:4px}.cols [aria-pressed=true] i{background:var(--btn)}.cols span{height:22px;font-size:13px;color:var(--mut);white-space:nowrap;padding-top:3px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:14px}.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:8px}.cols i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--col);min-height:4px}.cols [aria-pressed=true] i{background:var(--btn)}.cols span{height:22px;font-size:13px;color:var(--mut);white-space:nowrap;padding-top:3px}
 .catrow{padding:9px 0}.catrow .bar{margin-top:6px}
 </style>
   <section id="s-progreso" hidden><h1 class="pt">Tu progreso</h1><div id="prog"></div></section>
  </main>
 </div>
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;z-index:5;padding:8px 8px max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;box-shadow:0 -6px 24px #d6336a1f}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;z-index:5;padding:8px 8px max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;box-shadow:0 -6px 24px var(--sh)}
 nav button{flex:1;max-width:120px;min-height:54px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);border-radius:18px}nav svg{width:25px}nav [aria-current]{color:var(--btn)}
 nav #plus{flex:none;width:76px;margin-top:-30px;color:#fff;position:relative}nav #plus svg{width:74px;display:block}
 @media(min-width:1000px){#app{max-width:1080px;padding-left:132px;padding-bottom:48px}nav{top:0;right:auto;width:104px;border-radius:0 28px 28px 0;flex-direction:column;gap:10px}nav button{flex:none;min-height:66px}nav #plus{margin:0;order:-1;align-self:center}
@@ -104,9 +117,10 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .amt input.money{height:70px!important;font-size:38px!important;font-weight:800;text-align:center;letter-spacing:-.02em;background:var(--pk3)!important;border-color:transparent!important}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.cats button{display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:500;padding:7px 1px;border-radius:16px;line-height:1.15;align-content:start}.cats [aria-pressed=true]{background:var(--pk2);font-weight:700}
+.est{background:var(--yl);border-radius:16px;padding:11px 14px;font-size:15px}
 .err{color:var(--red);font-weight:600}.acts2{display:flex;gap:10px}.acts2 .btn{flex:1}
 .sw{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1.500px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--btn)}
-#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:26px;padding:4px 8px 4px 18px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:52px}#toast button{color:#ffc3d1;font-weight:700;min-height:44px;padding:0 10px}
+#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:26px;padding:4px 8px 4px 18px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:52px}#toast button{color:var(--pk2);font-weight:700;min-height:44px;padding:0 10px}
 </style>
 <dialog id="sheet" aria-labelledby="stitle"><div class="sh"><h2 id="stitle"></h2><button class="ib" id="sclose" aria-label="Cerrar"></button></div><form id="sform" novalidate autocomplete="off"></form></dialog>
 <div id="toast" role="status" hidden></div>
