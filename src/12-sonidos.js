@@ -16,6 +16,7 @@ const SON={
  gasto:(c,o,t)=>maullido(c,o,t,Math.random()<.5?{...MILO,d:.5}:DORI),
  ingreso:(c,o,t)=>{nota(c,o,t,988,.12,.2,0,'triangle');nota(c,o,t+.09,1319,.4,.2,0,'triangle');maullido(c,o,t+.24,{...DORI,fin:1.1,ini:.75,d:.34})},
  pago:(c,o,t)=>{nota(c,o,t,784,.14,.16,0,'triangle');nota(c,o,t+.1,1175,.3,.16,0,'triangle');ronroneo(c,o,t+.12,1.1)},
+ meta:(c,o,t)=>{[784,988,1175,1568].forEach((f,i)=>nota(c,o,t+i*.1,f,.35,.16,0,'triangle'));maullido(c,o,t+.45,MILO);maullido(c,o,t+.7,DORI)},
  guardar:(c,o,t)=>maullido(c,o,t,{...DORI,d:.24,v:.32,fin:1.05}),
  error:(c,o,t)=>maullido(c,o,t,{f:360,d:.42,v:.4,ini:1.15,fin:.62}),
  borrar:(c,o,t)=>nota(c,o,t,520,.16,.2,240),toque:(c,o,t)=>nota(c,o,t,620,.06,.09,900),

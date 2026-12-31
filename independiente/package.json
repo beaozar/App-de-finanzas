@@ -1,0 +1,1 @@
+{"name":"milo-y-dorito-independiente","private":true,"scripts":{"probar":"node --test ../tests/base-datos.test.js"},"dependencies":{"@supabase/supabase-js":"2.121.0"},"devDependencies":{"@electric-sql/pglite":"0.6.4"}}
